@@ -1,18 +1,30 @@
-{%- if site.enable_google_analytics -%}
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){ window.dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', '{{ site.google_analytics }}');
-  </script>
-{%- endif -%}
-{%- if site.enable_panelbear_analytics -%}
-  <!-- Panelbear Analytics - We respect your privacy -->
-  <script async src="https://cdn.panelbear.com/analytics.js?site={{site.panelbear_analytics}}"></script>
-  <script>
-    window.panelbear = window.panelbear || function() { (window.panelbear.q = window.panelbear.q || []).push(arguments); };
-    panelbear('config', { site: '{{site.panelbear_analytics}}' });
-  </script>
-{%- endif -%}
+<script>
+(() => {
+  const button = document.getElementById('site-analytics-toggle');
+  const status = document.getElementById('site-analytics-status');
+  const key = 'jd-site-analytics';
+  let enabled = false;
+  try { enabled = localStorage.getItem(key) === 'enabled'; } catch (_) {}
+  if (enabled) {
+    const beacon = document.createElement('script');
+    beacon.type = 'module';
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.setAttribute('data-cf-beacon', '{"token":"4f0374c625064f1a9b8016d6b38519d4"}');
+    document.body.appendChild(beacon);
+  }
+  if (!button || !status) return;
+  button.hidden = false;
+  button.textContent = enabled ? 'Disable optional analytics' : 'Enable optional analytics';
+  status.textContent = enabled ? 'Optional analytics are on.' : 'Optional analytics are off.';
+  button.addEventListener('click', () => {
+    try {
+      if (enabled) localStorage.removeItem(key);
+      else localStorage.setItem(key, 'enabled');
+    } catch (_) {
+      status.textContent = 'This browser could not save your preference.';
+      return;
+    }
+    location.reload();
+  });
+})();
+</script>
